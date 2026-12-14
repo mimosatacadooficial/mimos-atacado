@@ -213,21 +213,39 @@ export function CheckoutForm() {
 
     startTransition(async () => {
       // Personal data (name, email, phone, CPF, address) is used only for this
-      // request to generate the PIX charge with MonsterPay - it is never
-      // persisted to our database. Only anonymous order/product data is saved
-      // for admin metrics.
-      const result = await createOrder(
-        items.map((i) => ({ productId: i.productId, quantity: i.quantity })),
-        { state: form.state, city: form.city },
-        { name: form.name, email: form.email, phone: form.phone, document: form.cpf },
-        getStoredUtms(),
-        window.location.href
-      )
-      if (result.success) {
-        clearCart()
-        router.push(`/pagamento?numero=${result.orderNumber}`)
-      } else {
-        setSubmitError(result.error)
+      // request to generate the PIX charge with SelectusPay.
+      try {
+        const result = await createOrder(
+          items.map((i) => ({ productId: i.productId, quantity: i.quantity })),
+          { state: form.state, city: form.city },
+          { name: form.name, email: form.email, phone: form.phone, document: form.cpf },
+          getStoredUtms(),
+          window.location.href
+        )
+        if (result.success) {
+          clearCart()
+          router.push(`/pagamento?numero=${result.orderNumber}`)
+        } else {
+          setSubmitError(result.error)
+          toast.error(result.error)
+        }
+      } catch (err) {
+        // Without this, any failure of the server action (e.g. the page was
+        // opened before a new deploy, or a network/timeout error) bubbles up
+        // and Next.js replaces the whole page with "This page couldn't load".
+        console.error("createOrder failed:", err)
+        const message = err instanceof Error ? err.message : ""
+        if (/Server Action/i.test(message)) {
+          // Page is from an older deploy: reload to get the current version.
+          // The cart lives in localStorage, so nothing is lost.
+          toast.error("O site foi atualizado. Recarregando a página...")
+          setTimeout(() => window.location.reload(), 1200)
+          return
+        }
+        const friendly =
+          "Não foi possível gerar o PIX agora. Verifique sua conexão e tente novamente."
+        setSubmitError(friendly)
+        toast.error(friendly)
       }
     })
   }
