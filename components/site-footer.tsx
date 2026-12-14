@@ -1,16 +1,17 @@
 import Link from "next/link"
 import Image from "next/image"
 import { Truck, ShieldCheck, PackageOpen } from "lucide-react"
+import { STORE_CATEGORIES } from "@/lib/seo"
 
 export function SiteFooter() {
   return (
     <footer className="border-t border-border/60 bg-secondary/40">
-      <div className="mx-auto grid max-w-7xl gap-8 px-6 py-12 md:grid-cols-4">
+      <div className="mx-auto grid max-w-7xl gap-8 px-6 py-12 md:grid-cols-5">
         <div className="col-span-2 flex flex-col gap-3 md:col-span-1">
-          <Link href="/" className="flex w-fit items-center" aria-label="Mimo Atacado">
+          <Link href="/" className="flex w-fit items-center" aria-label="Mimos Atacado">
             <Image
               src="/images/logo-mimo-atacado-transparent.png"
-              alt="Mimo Atacado"
+              alt="Mimos Atacado - maquiagem no atacado"
               width={160}
               height={112}
               className="h-14 w-auto"
@@ -33,6 +34,19 @@ export function SiteFooter() {
             Fale conosco
           </Link>
         </div>
+
+        <nav className="flex flex-col gap-3" aria-label="Categorias">
+          <h3 className="font-heading text-sm font-semibold text-foreground">Categorias</h3>
+          {STORE_CATEGORIES.map((c) => (
+            <Link
+              key={c.slug}
+              href={`/categoria/${c.slug}`}
+              className="text-sm text-muted-foreground hover:text-primary"
+            >
+              {c.name}
+            </Link>
+          ))}
+        </nav>
 
         <div className="flex flex-col gap-3">
           <h3 className="font-heading text-sm font-semibold text-foreground">Atendimento</h3>

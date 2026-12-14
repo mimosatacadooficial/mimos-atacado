@@ -6,7 +6,7 @@ import { ChevronRight } from "lucide-react"
 import { AddToCartForm } from "@/components/add-to-cart-form"
 import { getProductBySlug, getAllActiveProducts } from "@/lib/queries/products"
 import { formatCentsToBRL } from "@/lib/format"
-import { SITE_URL } from "@/lib/seo"
+import { SITE_URL, getShippingDetailsSchema, toMetaDescription } from "@/lib/seo"
 import { getReviewsForProduct, getProductRatingSummary } from "@/lib/reviews/store"
 import { ProductRatingBadge } from "@/components/reviews/product-rating-badge"
 import { ProductReviewsSection } from "@/components/reviews/product-reviews-section"
@@ -26,11 +26,19 @@ export async function generateMetadata({
   const { slug } = await params
   const product = await getProductBySlug(slug)
   if (!product) return {}
-  const title = product.name
-  const isKit = product.name.toLowerCase().includes("kit")
-  const description =
-    product.description ||
-    `Compre ${product.name} no atacado com preços exclusivos de fábrica para revendedoras e lojistas.`
+  const nameLower = product.name.toLowerCase()
+  const isKit = nameLower.includes("kit")
+  // Put the buying intent in the title unless the product name already has it.
+  const title = nameLower.includes("atacado") ? product.name : `${product.name} no Atacado`
+  const lowestPriceCents = product.priceTiers?.length
+    ? Math.min(...product.priceTiers.map((t) => t.priceCents))
+    : product.basePriceCents
+  // Price + benefits in the snippet raise the click-through rate on Google.
+  const description = toMetaDescription(
+    `${product.name} no atacado a partir de ${formatCentsToBRL(lowestPriceCents)}/un. ` +
+      `Desconto progressivo, PIX e frete grátis para todo o Brasil. ` +
+      (product.description || "Ideal para revenda com lucro.")
+  )
   return {
     title,
     description,
@@ -55,14 +63,14 @@ export async function generateMetadata({
       canonical: `/produto/${product.slug}`,
     },
     openGraph: {
-      title: `Mimos Atacado | ${title}`,
+      title: `${title} | Mimos Atacado`,
       description,
       url: `${SITE_URL}/produto/${product.slug}`,
-      images: product.images[0] ? [product.images[0]] : [],
+      images: product.images[0] ? [{ url: product.images[0], alt: product.name }] : [],
     },
     twitter: {
       card: "summary_large_image",
-      title: `Mimos Atacado | ${title}`,
+      title: `${title} | Mimos Atacado`,
       description,
       images: product.images[0] ? [product.images[0]] : [],
     },
@@ -124,30 +132,41 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
       description: product.description || `Compre ${product.name} no atacado para revenda com lucro na Mimos Atacado.`,
       image: product.images,
       sku: product.sku || `MIMOS-${product.id}`,
+      url: productUrl,
+      ...(product.categoryName ? { category: product.categoryName } : {}),
       brand: {
         "@type": "Brand",
         name: "Mimos Atacado",
       },
       offers: {
         "@type": "AggregateOffer",
+        url: productUrl,
         priceCurrency: "BRL",
         lowPrice: (lowestPriceCents / 100).toFixed(2),
-        highPrice: (product.basePriceCents / 100).toFixed(2),
+        highPrice: (Math.max(product.basePriceCents, lowestPriceCents) / 100).toFixed(2),
         offerCount: product.priceTiers?.length || 1,
+        itemCondition: "https://schema.org/NewCondition",
         availability:
           product.stock > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
+        shippingDetails: getShippingDetailsSchema(),
         seller: {
           "@type": "Organization",
           name: "Mimos Atacado",
         },
       },
-      aggregateRating: {
-        "@type": "AggregateRating",
-        ratingValue: ratingSummary.averageRating.toFixed(1),
-        reviewCount: Math.max(1, ratingSummary.totalReviews),
-        bestRating: "5",
-        worstRating: "1",
-      },
+      // Google rejects (and may penalize) ratings without real reviews behind
+      // them, so the rating is only emitted when approved reviews exist.
+      ...(ratingSummary.totalReviews > 0
+        ? {
+            aggregateRating: {
+              "@type": "AggregateRating",
+              ratingValue: ratingSummary.averageRating.toFixed(1),
+              reviewCount: ratingSummary.totalReviews,
+              bestRating: "5",
+              worstRating: "1",
+            },
+          }
+        : {}),
       ...(reviews.length > 0
         ? {
             review: reviews.slice(0, 10).map((r) => ({

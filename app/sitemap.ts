@@ -25,12 +25,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "daily",
       priority: 0.9,
     },
-    {
-      url: `${baseUrl}/buscar`,
-      lastModified: new Date(),
-      changeFrequency: "weekly",
-      priority: 0.5,
-    },
   ]
 
   const categoryRoutes: MetadataRoute.Sitemap = categories.map((category) => ({
@@ -45,6 +39,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     lastModified: product.updatedAt ? new Date(product.updatedAt) : new Date(),
     changeFrequency: "weekly",
     priority: 0.8,
+    // Image sitemap entries help products show up in Google Images.
+    images: product.images?.filter(Boolean).slice(0, 5) ?? [],
   }))
 
   return [...staticRoutes, ...categoryRoutes, ...productRoutes]

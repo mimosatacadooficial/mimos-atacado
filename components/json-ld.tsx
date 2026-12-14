@@ -1,9 +1,9 @@
-import { getOrganizationSchema, getWebSiteSchema, getFaqSchema } from "@/lib/seo"
+import { getOrganizationSchema, getWebSiteSchema } from "@/lib/seo"
 
+/** Site-wide structured data (every page). Page-specific schemas live in each page. */
 export function JsonLd() {
   const orgSchema = getOrganizationSchema()
   const webSiteSchema = getWebSiteSchema()
-  const faqSchema = getFaqSchema()
 
   return (
     <>
@@ -14,10 +14,6 @@ export function JsonLd() {
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(webSiteSchema) }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
       />
     </>
   )

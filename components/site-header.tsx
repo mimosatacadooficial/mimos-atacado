@@ -78,11 +78,11 @@ export function SiteHeader({ categories }: { categories: Category[] }) {
           <Link
             href="/"
             className="flex flex-1 items-center justify-center md:flex-initial md:justify-start"
-            aria-label="Mimo Atacado"
+            aria-label="Mimos Atacado"
           >
             <Image
               src="/images/logo-mimo-atacado-transparent.png"
-              alt="Mimo Atacado"
+              alt="Mimos Atacado - maquiagem no atacado"
               width={160}
               height={112}
               priority

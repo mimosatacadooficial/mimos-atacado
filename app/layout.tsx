@@ -6,7 +6,7 @@ import { CartProvider } from '@/lib/cart-context'
 import { UtmCapture } from '@/components/utm-capture'
 import { MetaPixel } from '@/components/meta-pixel'
 import { JsonLd } from '@/components/json-ld'
-import { SITE_CONFIG, SITE_URL, SEO_KEYWORDS } from '@/lib/seo'
+import { SITE_CONFIG, SITE_URL, META_KEYWORDS } from '@/lib/seo'
 import './globals.css'
 
 const _outfit = Outfit({
@@ -25,10 +25,13 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
     default: SITE_CONFIG.title,
-    template: 'Mimos Atacado | %s',
+    // Keyword first, brand last: the start of the title weighs most and is
+    // what shows when Google truncates it.
+    template: '%s | Mimos Atacado',
   },
   description: SITE_CONFIG.description,
-  keywords: SEO_KEYWORDS,
+  keywords: META_KEYWORDS,
+  category: 'shopping',
   applicationName: 'Mimos Atacado',
   authors: [{ name: 'Mimos Atacado' }],
   creator: 'Mimos Atacado',

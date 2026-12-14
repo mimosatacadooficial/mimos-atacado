@@ -5,6 +5,9 @@ import { searchProducts } from "@/lib/queries/products"
 
 export const metadata: Metadata = {
   title: "Buscar Produtos no Atacado",
+  // Internal search result pages are thin/duplicate content for Google:
+  // keep them out of the index but let the crawler follow product links.
+  robots: { index: false, follow: true },
 }
 
 export default async function SearchPage({
