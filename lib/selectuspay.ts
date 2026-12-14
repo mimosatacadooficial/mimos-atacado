@@ -1,20 +1,23 @@
 import crypto from "crypto"
 
-// Configuração oficial do SelectusPay
-const BASE_URL = "https://www.selectuspay.com.br/api/v1"
+// Configuração oficial do SelectusPay.
+// Atenção: o domínio "www.selectuspay.com.br" não existe (não resolve no DNS);
+// a API responde apenas no domínio sem "www".
+const BASE_URL = "https://selectuspay.com.br/api/v1"
 
-const DEFAULT_API_KEY =
-  process.env.SELECTUSPAY_API_KEY ||
-  process.env.API_KEY ||
-  "mp_live_bf01acb00eafbe978258b80b104d07fb2ecfdb111978bc22"
+// As chaves ficam SOMENTE em variáveis de ambiente (.env local / painel da Vercel),
+// nunca no código, porque o repositório é público.
+// A API Key (mp_live_...) autentica as chamadas; a Secret Key valida os webhooks.
+function getApiKey() {
+  return process.env.SELECTUSPAY_API_KEY || process.env.API_KEY || ""
+}
 
-const DEFAULT_SECRET_KEY =
-  process.env.SELECTUSPAY_SECRET_KEY ||
-  process.env.API_KEY_2 ||
-  "bc99e2c1-b2de-4097-983c-80623ce55109"
+function getSecretKey() {
+  return process.env.SELECTUSPAY_SECRET_KEY || process.env.API_KEY_2 || ""
+}
 
 function getHeaders() {
-  const apiKey = DEFAULT_API_KEY
+  const apiKey = getApiKey()
   if (!apiKey) {
     throw new Error("A API Key da SelectusPay não está configurada.")
   }
@@ -165,7 +168,7 @@ export function verifyWebhookSignature(
   signature: string | null | undefined
 ): boolean {
   if (!signature) return false
-  const secret = DEFAULT_SECRET_KEY
+  const secret = getSecretKey()
   if (!secret) return false
 
   try {
